@@ -2541,7 +2541,7 @@ static int led_color_index(const char *hex)
 
 static void leds_screen(void)
 {
-	int mode = 0, li = 0, ri = 0, bright = 60, sel = 0;
+	int mode = 0, li = 11, ri = 11, bright = 50, sel = 0; /* padrão: branco 50 % */
 	FILE *f = fopen(LEDS_CFG, "r");
 	char line[128];
 	while (f && fgets(line, sizeof(line), f)) {

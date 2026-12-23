@@ -55,8 +55,8 @@ struct rgb {
 	float r, g, b;
 };
 
-static int mode = M_FIXED, bright = 60; /* brilho em % */
-static struct rgb left = { 1, 0.45f, 0 }, right = { 1, 0.45f, 0 }; /* laranja do Pingo */
+static int mode = M_FIXED, bright = 50; /* brilho em % */
+static struct rgb left = { 1, 1, 1 }, right = { 1, 1, 1 }; /* branco, até escolher na tela Luzes */
 static bool screen_off, preview, ambi_active;
 static unsigned n_sent, n_rx; /* pacotes enviados, bytes de resposta */
 static struct rgb pv_left, pv_right, ambi_l, ambi_r, cur_l, cur_r;
