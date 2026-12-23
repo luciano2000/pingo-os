@@ -158,3 +158,20 @@ BR2_PACKAGE_JPEG=y
 BR2_PACKAGE_LIBCURL_CURL=y
 BR2_PACKAGE_OPENAL=y
 BR2_PACKAGE_LIBVORBIS=y
+# Gravar vídeo (menu do jogo): H.264 pelo x264 + AAC num MP4. ffmpeg mínimo,
+# só as bibliotecas (libavcodec/format/util/swresample), sem programas
+BR2_PACKAGE_X264=y
+BR2_PACKAGE_FFMPEG=y
+BR2_PACKAGE_FFMPEG_GPL=y
+# BR2_PACKAGE_FFMPEG_FFMPEG is not set
+BR2_PACKAGE_FFMPEG_ENCODERS="aac libx264"
+BR2_PACKAGE_FFMPEG_DECODERS=""
+BR2_PACKAGE_FFMPEG_MUXERS="mp4"
+BR2_PACKAGE_FFMPEG_DEMUXERS=""
+BR2_PACKAGE_FFMPEG_PARSERS=""
+BR2_PACKAGE_FFMPEG_BSFS=""
+BR2_PACKAGE_FFMPEG_PROTOCOLS="file"
+BR2_PACKAGE_FFMPEG_FILTERS=""
+# BR2_PACKAGE_FFMPEG_INDEVS is not set
+# BR2_PACKAGE_FFMPEG_OUTDEVS is not set
+BR2_PACKAGE_FFMPEG_EXTRACONF="--disable-avdevice --disable-avfilter --disable-network --disable-hwaccels --disable-vaapi --disable-vdpau --disable-v4l2-m2m"

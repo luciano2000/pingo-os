@@ -80,6 +80,8 @@ Wi-Fi, conta do RA, saves, ports e capturas ficam na ROMS e sobrevivem à regrav
 - Os portáteis **não** vão ter vídeos (só o arcade), nem Bluetooth, nem sincronização de saves
   (cada aparelho tem os seus; copiar à mão).
 - Ideia aceita: fone USB-C com DAC (driver já no kernel), esperando o usuário ter um adaptador.
+- Depois da v0.3.7: **Gravar vídeo** no menu do jogo (`frontend/gravar.c`, ffmpeg mínimo + x264,
+  só nos portáteis; `docs/fase2.md`). Luzes do 40XX começam brancas a 50 %. README com "Features".
 - Pendente:
   - **Arcade:** confirmar na Pi a correção do glitch ao sair do jogo ("Carregando…"
     agora vai para a tela) e marcar em `docs/arcade.md`. O resto do backlog do arcade

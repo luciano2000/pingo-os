@@ -175,3 +175,34 @@
   procura a cada 2 s abria todos e o jogo perdia ~4 quadros (58,5 fps em
   vez de 60). Agora só procura quando muda algo em `/dev/input`, e nunca
   abre o do player 1. Medido depois: um jogo de cada console a 60,0 fps.
+
+## Gravar vídeo
+
+- **Menu do jogo → Gravar vídeo:** volta ao jogo gravando, com uma bolinha vermelha no canto
+  (só na tela, não vai para o vídeo). **Parar gravação** no mesmo lugar fecha o arquivo:
+  `ROMS/Videos/<jogo> 001.mp4`, numerado como as capturas de tela.
+- O menu aberto pausa a gravação (o tempo do vídeo é o do jogo, não o do relógio).
+  Suspender, sair do jogo ou desligar param e fecham o arquivo. Com menos de 32 MB livres no
+  cartão, para sozinha e avisa.
+- **Formato:** H.264 (x264 ultrafast, CRF 23) + AAC 128 kb/s 48 kHz, MP4. Imagem na
+  resolução do jogo, girada como na tela (arcade vertical em pé); jogos até 400x300 vão em
+  2x com o pixel duplicado (não borra quando o celular/PC amplia). A proporção da tela vai
+  no MP4 (SAR). O som é o do core, sem o volume do aparelho.
+- **Como não pesa no jogo** (`frontend/gravar.c`): o laço do jogo só copia o quadro para uma
+  fila de 12 e o som para um anel; uma thread nos núcleos 1 a 3 converte as cores (laços
+  vetorizados, 0,2 a 2,5 ms por quadro) e codifica (x264 com 3 threads em fatias). Fila
+  cheia = o quadro sai do vídeo, o jogo nunca espera.
+- **Imagem:** ffmpeg mínimo (só libavcodec/format/util/swresample, encoders `aac` e
+  `libx264`, muxer `mp4`) + libx264: ~3 MB. Só nos portáteis; o arcade compila sem
+  (`REC_CFLAGS` vazio).
+- **Medido no RG40XX-H** (30 s por console, `PINGO_REC_AUTO=1` grava sozinho para testar
+  pelo SSH): todos os jogos em **60,0 fps** gravando. Quadros perdidos no vídeo: SNES, GBA,
+  GB, Atari, Neo Geo, arcade 0; Mega Drive 2 (de 1825); PlayStation ~40, todos na abertura
+  da Sony (640x480 com degradês). Tamanho: ~3 a 7 MB por minuto.
+
+### Checklist
+
+- [x] Gravação automática pelo SSH em 8 consoles, arquivos conferidos no PC (ffprobe, cores,
+      rotação, proporção, som)
+- [ ] Pelo menu, no aparelho: começar, bolinha, parar, aviso com o número
+- [ ] Suspender gravando: o arquivo fecha e abre no PC

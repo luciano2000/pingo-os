@@ -37,20 +37,44 @@ Gostou do projeto? Ajude a manter o desenvolvimento:
 | Anbernic RG40XX-V | Allwinner H700 | Planejado (mesmo SoC) |
 | TrimUI Brick | Allwinner A133P | Planejado |
 
-## O que já faz
+## Features
 
-- Início com os consoles que têm jogos, Recentes, Favoritos (Y num jogo) e Jogo aleatório (X).
-- Menu dentro do jogo (MENU): 4 save states com prévia, opções por jogo ou por console, botões remapeáveis.
-- Analógicos e vibração nos jogos; no PlayStation, DualShock com o analógico ligado.
-- Filtros de tela: cores de GB/GBC/GBA (DMG, GBC, GBA, SP 101), grade LCD, rastro e scanlines.
-- Arcade (FBNeo) com o nome dos jogos, dip switches, recordes e jogos verticais em pé.
-- Dois cartões: jogos no SD1, no SD2 ou nos dois juntos; um cartão do MinUI no slot 2 funciona como está.
-- Suspender no botão power, voltar ao jogo onde parou, desligamento seguro.
-- Wi-Fi com teclado na tela, data, hora e fuso.
-- RetroAchievements: conquistas com avisos na tela, lista no menu do jogo e modo hardcore.
-- Interface em português e inglês; outros idiomas por arquivo ([como traduzir](docs/traducao.md)).
+### 🎮 Jogar
+- **24 consoles**, do Atari 2600 ao PlayStation (lista completa abaixo).
+- **Início** só com os consoles que têm jogos, mais **Recentes**, **Favoritos** (Y num jogo) e **Jogo aleatório** (X).
+- **Volta de onde parou:** suspenda no botão power ou desligue no meio do jogo; ao ligar, o jogo abre no mesmo ponto.
+- **Analógicos e vibração**; no PlayStation, DualShock com o analógico ligado.
+- **Controle 2 pelo USB** para jogar a dois.
+- **Arcade (FBNeo):** nome completo dos jogos, dip switches, recordes salvos e jogos verticais em pé.
+- **Ports pelo PortMaster** (Cave Story, Celeste e outros).
 
-Consoles: Game Boy, Game Boy Color, Game Boy Advance, NES, Famicom Disk System, Super Nintendo, Virtual Boy, Pokémon mini, Master System, Game Gear, Mega Drive, Sega CD, 32X, PC Engine, PC Engine CD, Neo Geo Pocket, WonderSwan, MSX, Atari 2600, Atari 7800, Atari Lynx, PlayStation, Arcade e Neo Geo.
+### 📋 Menu dentro do jogo (botão MENU)
+- **4 save states** com a prévia da tela, e o save normal do jogo gravado sozinho.
+- **Gravar vídeo** do jogo em MP4, com som, na resolução original. 🆕
+- **Capturar tela** em PNG, na resolução original.
+- **Botões** com os nomes do controle de cada console (A, B, C do Mega Drive; Soco fraco no Street Fighter) e remapeáveis.
+- **Opções** salvas por jogo ou por console.
+- Troca de disco nos jogos de PlayStation com vários CDs e troca de lado no Famicom Disk System.
+
+### 🖥️ Tela e som
+- Escala **Ajustada** ou **Inteira**, sempre com a proporção original.
+- **Filtros:** cores de Game Boy, GBC, GBA e GBA SP, grade LCD, rastro e scanlines.
+- Volume e brilho com indicador na tela.
+- **Luzes RGB** dos analógicos no RG40XX-H: cor fixa, efeitos, nível da bateria ou **Ambilight** (seguem as cores do jogo).
+
+### 🏆 Online
+- **Wi-Fi** com teclado na tela; data e hora certas pela internet, com fuso horário.
+- **RetroAchievements:** conquistas com aviso na tela, lista no menu do jogo e modo hardcore.
+
+### 💾 Cartões
+- Jogos no **SD1**, no **SD2** ou nos dois juntos; um cartão do **MinUI** no slot 2 funciona como está.
+- Saves, capturas, vídeos e configurações ficam no SD1 e sobrevivem a uma atualização.
+- Sistema **somente leitura**: um cartão com problema se resolve gravando a imagem de novo.
+
+### 🌎 Idiomas
+- Português e inglês; outros idiomas por arquivo ([como traduzir](docs/traducao.md)).
+
+**Consoles:** Game Boy, Game Boy Color, Game Boy Advance, NES, Famicom Disk System, Super Nintendo, Virtual Boy, Pokémon mini, Master System, Game Gear, Mega Drive, Sega CD, 32X, PC Engine, PC Engine CD, Neo Geo Pocket, WonderSwan, MSX, Atari 2600, Atari 7800, Atari Lynx, PlayStation, Arcade e Neo Geo.
 
 ## Instalação
 
@@ -106,6 +130,7 @@ external/              árvore BR2_EXTERNAL do Buildroot
 - [libretro](https://www.libretro.com): API dos cores (`libretro.h`, MIT).
 - [libchdr](https://github.com/rtissera/libchdr) (BSD-3-Clause): jogos em `.chd` no RetroAchievements.
 - [rcheevos](https://github.com/RetroAchievements/rcheevos) (MIT): RetroAchievements; [stb_image](https://github.com/nothings/stb) (domínio público/MIT): imagens das conquistas; [libcurl](https://curl.se) e [Mbed TLS](https://www.trustedfirmware.org/projects/mbed-tls/).
+- [FFmpeg](https://ffmpeg.org) (libavcodec/libavformat, LGPL/GPL) e [x264](https://www.videolan.org/developers/x264.html) (GPL-2.0): Gravar vídeo.
 - Matrizes de cor GBA/SP 101: Pokefan531 e hunterk ([slang-shaders](https://github.com/libretro/slang-shaders), domínio público).
 
 Cores (todos do [libretro](https://github.com/libretro)):

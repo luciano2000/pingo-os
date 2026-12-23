@@ -26,9 +26,14 @@ CURL_CFLAGS = $(shell $(PKG_CONFIG) --cflags libcurl)
 CURL_LIBS = $(shell $(PKG_CONFIG) --libs libcurl)
 endif
 
-pingo-retro: pingo-retro.c ra.c ra.h chd_hash.c chd_hash.h common/imagem.c common/imagem.h include/libretro.h include/stb_image.h include/stb_image_write.h $(COMMON_SRC) $(COMMON_HDR)
-	$(CC) $(CFLAGS) $(SDL_CFLAGS) $(ZIP_CFLAGS) $(RC_CFLAGS) $(CURL_CFLAGS) $(LDFLAGS) \
-		-o $@ pingo-retro.c ra.c chd_hash.c common/imagem.c $(COMMON_SRC) $(RC_LIBS) $(CURL_LIBS) \
+# Gravar vídeo: o Buildroot passa REC_CFLAGS (-DPINGO_REC) e REC_LIBS quando a
+# imagem tem o ffmpeg (portáteis); sem eles o gravar.c vira funções vazias
+REC_CFLAGS ?=
+REC_LIBS ?=
+
+pingo-retro: pingo-retro.c gravar.c gravar.h ra.c ra.h chd_hash.c chd_hash.h common/imagem.c common/imagem.h include/libretro.h include/stb_image.h include/stb_image_write.h $(COMMON_SRC) $(COMMON_HDR)
+	$(CC) $(CFLAGS) $(SDL_CFLAGS) $(ZIP_CFLAGS) $(RC_CFLAGS) $(CURL_CFLAGS) $(REC_CFLAGS) $(LDFLAGS) \
+		-o $@ pingo-retro.c gravar.c ra.c chd_hash.c common/imagem.c $(COMMON_SRC) $(RC_LIBS) $(CURL_LIBS) $(REC_LIBS) \
 		$(TTF_LIBS) $(SDL_LIBS) $(ALSA_LIBS) $(ZIP_LIBS) -ldl -lm
 
 pingo-launcher: $(LAUNCHER_SRC) $(LAUNCHER_HDR) $(COMMON_SRC) $(COMMON_HDR)

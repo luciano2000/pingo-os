@@ -42,6 +42,7 @@
 #include <zip.h>
 
 #include "fbcopy.h"
+#include "gravar.h"
 #include "imagem.h"
 #include "controle2.h"
 #include "libretro.h"
@@ -798,9 +799,12 @@ static const void *screen_filter(const void *data, unsigned w, unsigned h, size_
 
 static void video_refresh(const void *data, unsigned width, unsigned height, size_t pitch)
 {
-	if (!data) /* quadro duplicado (GET_CAN_DUPE) */
+	if (!data) { /* quadro duplicado (GET_CAN_DUPE) */
+		rec_video(NULL, 0, 0, 0);
 		return;
+	}
 	data = screen_filter(data, width, height, &pitch);
+	rec_video(data, (int)width, (int)height, pitch);
 	if (!texture || (int)width != tex_w || (int)height != tex_h) {
 		if (texture)
 			SDL_DestroyTexture(texture);
@@ -1123,6 +1127,7 @@ static size_t audio_batch(const int16_t *data, size_t frames)
 	size_t o = 0;
 
 	mix_gain = game_gain * osd_soft_gain();
+	rec_audio(data, frames); /* o som do core, sem o volume do aparelho */
 
 	for (size_t i = 0; i < frames * 2; i++) {
 		int v = data[i] < 0 ? -data[i] : data[i];
@@ -2025,6 +2030,52 @@ static bool state_save(int s)
 	return ok;
 }
 
+/* <ROMS>/<pasta>/<nome do jogo> 001.<ext>: o primeiro número livre.
+ * Número em vez de data: o Pi do arcade não tem relógio sem rede. */
+static void show_toast(const char *fmt, ...);
+static int numbered_path(const char *sub, const char *ext, char *path, size_t len)
+{
+	char dir[4096];
+	snprintf(dir, sizeof(dir), "%s/%s", DATA_ROOT, sub);
+	mkdir_p(dir);
+	char name[512]; /* o FAT não aceita estes */
+	snprintf(name, sizeof(name), "%s", game_label);
+	for (char *c = name; *c; c++)
+		if (strchr("\\/:*?\"<>|", *c))
+			*c = '_';
+	for (int i = 1; i < 1000; i++) {
+		struct stat st;
+		snprintf(path, len, "%s/%s %03d.%s", dir, name, i, ext);
+		if (stat(path, &st) != 0)
+			return i;
+	}
+	return 0;
+}
+
+/* Gravar vídeo: em <ROMS>/Videos/<nome do jogo> 001.mp4 (gravar.c) */
+static double game_fps = 60;
+static int rec_number;
+
+static bool video_rec_start(void)
+{
+	char path[4200];
+	if (!frame_buf || !(rec_number = numbered_path("Videos", "mp4", path, sizeof(path))))
+		return false;
+	enum rec_pix f = tex_format == SDL_PIXELFORMAT_RGB565 ? REC_RGB565
+			 : tex_format == SDL_PIXELFORMAT_RGB888 ? REC_XRGB8888 : REC_RGB1555;
+	return rec_start(path, frame_w, frame_h, f, rotation, aspect, game_fps, core_rate);
+}
+
+/* Para e fecha o arquivo; o aviso fica para quem chamou */
+static void video_rec_stop(void)
+{
+	if (!rec_active())
+		return;
+	rec_stop();
+	sync();
+	show_toast(rec_failed() ? S_REC_FULL : S_REC_SAVED, rec_number);
+}
+
 /* Captura de tela: o quadro atual na resolução do jogo (girado como na
  * tela), em <ROMS>/Screenshots/<nome do jogo> 001.png. Número em vez de
  * data: o Pi do arcade não tem relógio sem rede. Devolve o número ou 0. */
@@ -2057,21 +2108,8 @@ static int screenshot_save(void)
 	if (!out)
 		return 0;
 
-	char dir[4096], path[4200];
-	snprintf(dir, sizeof(dir), "%s/Screenshots", DATA_ROOT);
-	mkdir_p(dir);
-	char name[512]; /* o FAT não aceita estes */
-	snprintf(name, sizeof(name), "%s", game_label);
-	for (char *c = name; *c; c++)
-		if (strchr("\\/:*?\"<>|", *c))
-			*c = '_';
-	int n = 0;
-	for (int i = 1; i < 1000 && !n; i++) {
-		struct stat st;
-		snprintf(path, sizeof(path), "%s/%s %03d.png", dir, name, i);
-		if (stat(path, &st) != 0)
-			n = i;
-	}
+	char path[4200];
+	int n = numbered_path("Screenshots", "png", path, sizeof(path));
 	if (n && !img_save_png(path, out, ow, oh))
 		n = 0;
 	free(out);
@@ -2148,6 +2186,7 @@ static void clear_resume(void)
 /* Suspende; se o pingo-suspend pedir (bateria/24 h), desliga */
 static void do_suspend(void)
 {
+	video_rec_stop(); /* o arquivo fica fechado: o aparelho pode desligar suspenso */
 	save_for_resume();
 	audio_close();
 	osd_black(renderer);
@@ -2250,8 +2289,8 @@ static void hint_slot(void)
 	ui_text(F_BAR, S_HINT_SLOT, PAD_X + w + ui_text_width(F_BAR, " "), y, COL_DIM, 0, 0);
 }
 
-enum { MI_CONTINUE, MI_SAVE, MI_LOAD, MI_OPTIONS, MI_SHOT, MI_CHEEVOS, MI_DISC, MI_FLIP, MI_QUIT };
-static int menu_ids[9], menu_n;
+enum { MI_CONTINUE, MI_SAVE, MI_LOAD, MI_OPTIONS, MI_SHOT, MI_REC, MI_CHEEVOS, MI_DISC, MI_FLIP, MI_QUIT };
+static int menu_ids[10], menu_n;
 
 static void menu_build(void)
 {
@@ -2261,6 +2300,8 @@ static void menu_build(void)
 	menu_ids[menu_n++] = MI_LOAD;
 	menu_ids[menu_n++] = MI_OPTIONS;
 	menu_ids[menu_n++] = MI_SHOT;
+	if (rec_supported())
+		menu_ids[menu_n++] = MI_REC;
 	if (ra_active())
 		menu_ids[menu_n++] = MI_CHEEVOS;
 	if (disc_count() > 1)
@@ -2278,6 +2319,7 @@ static const char *menu_label(int id, char *buf, size_t n)
 	case MI_LOAD:     return S_M_LOAD;
 	case MI_OPTIONS:  return S_M_OPTIONS;
 	case MI_SHOT:     return S_M_SHOT;
+	case MI_REC:      return rec_active() ? S_M_REC_STOP : S_M_REC;
 	case MI_CHEEVOS:  return S_M_CHEEVOS;
 	case MI_DISC:
 		snprintf(buf, n, S_M_DISC, disc_index() + 1, disc_count());
@@ -3320,6 +3362,18 @@ static bool run_menu(void)
 					show_toast(S_SHOT_FAILED);
 				continue;
 			}
+			if (id == MI_REC) {
+				if (rec_active()) {
+					video_rec_stop(); /* fica no menu, com o aviso */
+					continue;
+				}
+				if (video_rec_start()) {
+					show_toast(S_REC_STARTED);
+					break; /* grava já no jogo */
+				}
+				show_toast(S_REC_FAILED);
+				continue;
+			}
 			if (id == MI_CHEEVOS) {
 				run_cheevos();
 				continue;
@@ -3661,6 +3715,7 @@ int main(int argc, char **argv)
 	aspect = av.geometry.aspect_ratio;
 	core_rate = av.timing.sample_rate;
 	double fps = av.timing.fps > 0 ? av.timing.fps : 60;
+	game_fps = fps;
 	/* perto de 60 Hz: um quadro do core por vsync; senão, acumula tempo */
 	bool lockstep = fps > 58.5 && fps < 61.5;
 	double runs_per_sec = lockstep ? 60.0 : fps;
@@ -3738,6 +3793,15 @@ int main(int argc, char **argv)
 			ui_round_rect((UI_W - w) / 2, PAD_Y, w, BAR_H + 4, ROW_RADIUS, 0x000000);
 			ui_text(F_BAR, toast, UI_W / 2, PAD_Y + (BAR_H + 4) / 2, COL_TEXT, 2, 0);
 		}
+		/* teste pelo SSH: PINGO_REC_AUTO=1 grava desde o 2º segundo até sair */
+		if (frames == 120 && getenv("PINGO_REC_AUTO") && !rec_active() && !rec_number)
+			video_rec_start();
+		if (rec_active()) { /* gravando: bolinha vermelha no canto (só na tela) */
+			if (rec_failed())
+				video_rec_stop(); /* parou sozinha (cartão cheio): fecha e avisa */
+			else
+				ui_round_rect(UI_W - 26, 14, 12, 12, 6, 0xE53935);
+		}
 		osd_draw(renderer, UI_W, UI_H);
 		ui_screenshot_check(renderer);
 		SDL_RenderPresent(renderer);
@@ -3793,6 +3857,7 @@ int main(int argc, char **argv)
 	sram_save();
 	if (ambi_on)
 		leds_cmd("ambi-end"); /* as luzes voltam às cores escolhidas */
+	video_rec_stop();
 	ra_stop(); /* entrega o que ainda estava a caminho */
 	core.unload_game();
 	core.deinit();
