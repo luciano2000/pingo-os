@@ -77,11 +77,12 @@ Wi-Fi, conta do RA, saves, ports e capturas ficam na ROMS e sobrevivem à regrav
   - controle 2 só quando há um plugado;
   - bateria lida a cada 60 s.
 - A v0.3.6 trouxe "Capturar tela" (PNG em `ROMS/Screenshots`).
-- Os portáteis **não** vão ter vídeos (só o arcade).
+- Os portáteis **não** vão ter vídeos (só o arcade), nem Bluetooth, nem sincronização de saves
+  (cada aparelho tem os seus; copiar à mão).
+- Ideia aceita: fone USB-C com DAC (driver já no kernel), esperando o usuário ter um adaptador.
 - Pendente:
   - **Arcade:** confirmar na Pi a correção do glitch ao sair do jogo ("Carregando…"
     agora vai para a tela) e marcar em `docs/arcade.md`. O resto do backlog do arcade
     está em `docs/arcade.md`.
-  - **Portáteis:** conferir no aparelho as opções de core por console, o bloqueio de
-    carregar estado no modo hardcore do RA e a saída do PortMaster. Ficar de olho no
-    despertar fantasma durante a suspensão.
+  - **Portáteis:** testar "Carregar" bloqueado no hardcore do RA; conferir as opções de
+    core por console. Ficar de olho no despertar fantasma durante a suspensão.

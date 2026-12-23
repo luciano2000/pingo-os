@@ -330,7 +330,7 @@ Exemplos em tela 640x480 (4:3):
 - Conectar a redes pelo menu de configurações: lista das redes com o sinal, senha num teclado na tela. **Obrigatório na versão final.** Continua com o `wpa_supplicant` (sem NetworkManager/D-Bus), conversando pelo socket de controle; redes salvas no cartão. Senha nunca gravada: só a chave derivada (psk de 64 dígitos), em `.system/wifi/` no SD1. Um `pingo-wifi.txt` posto na partição de boot pelo PC (`SSID=`/`SENHA=`) é importado no boot do mesmo jeito e apagado em seguida.
 - **RetroAchievements** (principal uso do Wi-Fi): biblioteca oficial `rcheevos` (MIT) dentro do `pingo-retro`. Login pelo teclado na tela ou por arquivo no cartão; guarda só o token, nunca a senha. Aviso "Conquista desbloqueada" no jogo, item **Conquistas** no menu do jogo, modo hardcore opcional (bloqueia save states e fast-forward, regra do RetroAchievements). Sem rede na hora, as conquistas ficam pendentes e são enviadas quando a conexão voltar.
 - Netplay: fora do escopo (protocolo complexo, pouco uso em portátil).
-- Futuro: sincronizar saves (ex.: Syncthing) e baixar ports pelo PortMaster.
+- Saves não são sincronizados (decisão de 2026-12-23): cada aparelho tem os seus; para levar um save, copiar o arquivo à mão. Ports pelo PortMaster: feito.
 - Desligar o Wi-Fi antes de suspender e religar ao retomar.
 
 ---
@@ -358,7 +358,7 @@ Exemplos em tela 640x480 (4:3):
 2. PortMaster.
 3. Configurações de Wi-Fi (obrigatório na versão final).
 4. RetroAchievements (depois da tela de Wi-Fi e do menu do jogo).
-5. Bluetooth **só para fones** (BlueZ + bluez-alsa, troca da saída de som). Controles Bluetooth fora do escopo.
+5. ~~Bluetooth para fones~~: descartado em 2026-12-23. No lugar, fone USB-C com DAC (o som muda para ele ao plugar e volta ao alto-falante ao tirar), quando houver um adaptador para testar.
 6. Suporte ao RG40XX.
 
 ### Fase 3: expansão
