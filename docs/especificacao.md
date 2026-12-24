@@ -79,7 +79,7 @@ O sistema somente leitura é a principal defesa contra corrupção: ele nunca é
 /Saves/      ← SRAM (sempre no SD1)
 /States/     ← save states (sempre no SD1)
 /Screenshots/ ← capturas de tela do menu do jogo (sempre no SD1)
-/Videos/      ← vídeos gravados pelo menu do jogo (MP4, sempre no SD1)
+/Videos/      ← vídeos gravados pelo menu do jogo (MP4, sempre no SD1; ~3 a 14 MB por minuto)
 /Ports/      ← PortMaster
 /Config/     ← configurações do sistema e de cada console
 ```

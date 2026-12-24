@@ -198,11 +198,13 @@
 - **Medido no RG40XX-H** (30 s por console, `PINGO_REC_AUTO=1` grava sozinho para testar
   pelo SSH): todos os jogos em **60,0 fps** gravando. Quadros perdidos no vídeo: SNES, GBA,
   GB, Atari, Neo Geo, arcade 0; Mega Drive 2 (de 1825); PlayStation ~40, todos na abertura
-  da Sony (640x480 com degradês). Tamanho: ~3 a 7 MB por minuto.
+  da Sony (640x480 com degradês). Tamanho: ~3 a 7 MB por minuto nesses testes; Golden Axe
+  (Mega Drive, muita ação) deu ~14 MB por minuto (13 min = 188 MB).
 
 ### Checklist
 
 - [x] Gravação automática pelo SSH em 8 consoles, arquivos conferidos no PC (ffprobe, cores,
       rotação, proporção, som)
-- [ ] Pelo menu, no aparelho: começar, bolinha, parar, aviso com o número
-- [ ] Suspender gravando: o arquivo fecha e abre no PC
+- [x] Pelo menu, no aparelho: começar, bolinha, parar, aviso com o número (2026-12-24)
+- [x] Suspender gravando: o arquivo fecha e abre no PC (5 vídeos de 10 s a 13 min,
+      decodificam sem erro, som e imagem com a mesma duração)
