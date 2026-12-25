@@ -69,7 +69,7 @@ Wi-Fi, conta do RA, saves, ports e capturas ficam na ROMS e sobrevivem à regrav
 
 ## Estado (2026-12-23)
 
-- Última versão: **v0.3.7-beta**, gravada nos dois portáteis.
+- Última versão: **v0.3.8-beta** (Gravar vídeo; luzes brancas a 50 %). No 40XX está a build de teste da mesma coisa; o 35XX ainda está com a v0.3.7.
 - Recursos dessa versão:
   - botões com os nomes de cada console (o FBNeo usa os nomes de cada jogo);
   - chaves de dificuldade do Atari na tela Botões;
