@@ -208,3 +208,5 @@
 - [x] Pelo menu, no aparelho: começar, bolinha, parar, aviso com o número (2026-12-24)
 - [x] Suspender gravando: o arquivo fecha e abre no PC (5 vídeos de 10 s a 13 min,
       decodificam sem erro, som e imagem com a mesma duração)
+- [ ] Lixeira do PC esvaziada no boot (`pingo-storage`): apagar um vídeo pelo gerenciador de
+      arquivos do Linux ou do Mac e conferir o espaço livre depois de ligar

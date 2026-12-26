@@ -92,6 +92,25 @@ make_folders() {
 	mkdir -p "$MNT/.system/dropbear" "$MNT/.system/cache" "$MNT/.system/logs"
 }
 
+# Lixeiras que o PC deixa no cartão: apagar um arquivo pelo gerenciador de
+# arquivos do Linux (.Trash-1000) ou pelo Finder do Mac (.Trashes) só o move
+# para uma pasta escondida, e o espaço não volta. O Windows não usa lixeira em
+# cartão SD, mas o $RECYCLE.BIN entra por garantia (leitor interno de alguns PCs).
+trash_dirs() {
+	local d
+	for d in "$1"/.Trashes "$1"/.Trash-* "$1"/'$RECYCLE.BIN'; do
+		[ -e "$d" ] && echo "$d"
+	done
+}
+
+empty_trash() {
+	local dirs
+	dirs=$(trash_dirs "$1")
+	[ -n "$dirs" ] || return 1
+	echo "$dirs" | while IFS= read -r d; do rm -rf "$d"; done
+	say "lixeira do PC esvaziada em $1"
+}
+
 mount_data() {
 	# Desligamento sujo deixa a FAT do exFAT inconsistente; -p corrige sozinho
 	fsck.exfat -p "$DATA_PART" > /dev/null 2>&1
@@ -104,6 +123,8 @@ mount_data() {
 	[ -e /var/run/dropbear ] && [ ! -L /var/run/dropbear ] && rm -rf /var/run/dropbear
 	ln -sfn "$MNT/.system/dropbear" /var/run/dropbear
 	state ok
+	# Em segundo plano: apagar vídeos grandes não segura o boot
+	empty_trash "$MNT" &
 }
 
 do_boot() {
@@ -207,6 +228,12 @@ sd2_update() {
 		# Cartão preparado pelo Pingo: cria só as pastas de consoles novos.
 		# Cartão de outro sistema (MinUI etc.), mesmo com Roms/: não mexe
 		sd2_is_pingo && sd2_folders
+		# Lixeira do PC no SD2: libera a escrita só para esvaziar
+		if [ -n "$(trash_dirs "$SD2")" ] && mount -o remount,rw "$SD2"; then
+			empty_trash "$SD2"
+			sync
+			mount -o remount,ro "$SD2"
+		fi
 	fi
 	sd2_state
 	sd2_changed
